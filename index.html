@@ -1,0 +1,2216 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>热点营销工坊</title>
+    <script src="https://js.puter.com/v2/"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+            min-height: 100vh;
+            color: #e8eaed;
+            overflow-x: hidden;
+            background: #0a0a1a;
+            position: relative;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background:
+                radial-gradient(circle at 20% 30%, rgba(99, 102, 241, 0.25) 0%, transparent 40%),
+                radial-gradient(circle at 80% 70%, rgba(168, 85, 247, 0.25) 0%, transparent 40%),
+                radial-gradient(circle at 50% 50%, rgba(59, 130, 246, 0.15) 0%, transparent 50%),
+                linear-gradient(180deg, #0a0a1a 0%, #0f0f2a 50%, #0a0a1a 100%);
+            z-index: -2;
+            animation: bgShift 20s ease-in-out infinite alternate;
+        }
+
+        body::after {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image:
+                linear-gradient(rgba(99, 102, 241, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(99, 102, 241, 0.03) 1px, transparent 1px);
+            background-size: 50px 50px;
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        @keyframes bgShift {
+            0% { transform: translate(0, 0) scale(1); }
+            50% { transform: translate(-2%, -1%) scale(1.05); }
+            100% { transform: translate(2%, 1%) scale(1.1); }
+        }
+
+        .app {
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            padding: 20px;
+            max-width: 1600px;
+            margin: 0 auto;
+            overflow: hidden;
+        }
+
+        /* ========== 顶部导航 ========== */
+        .navbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 24px;
+            background: rgba(20, 20, 50, 0.6);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(99, 102, 241, 0.2);
+            border-radius: 16px;
+            margin-bottom: 14px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+            flex-shrink: 0;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .logo-icon {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, #6366f1, #a855f7);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+            box-shadow: 0 4px 16px rgba(99, 102, 241, 0.4);
+        }
+
+        .logo-text h1 {
+            font-size: 18px;
+            font-weight: 700;
+            background: linear-gradient(135deg, #a5b4fc, #c4b5fd);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            letter-spacing: 0.5px;
+        }
+
+        .logo-text p {
+            font-size: 12px;
+            color: rgba(255, 255, 255, 0.5);
+            margin-top: 2px;
+        }
+
+        .nav-right {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .keyword-input-wrap {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(0, 0, 0, 0.25);
+            border: 1px solid rgba(99, 102, 241, 0.25);
+            border-radius: 12px;
+            padding: 6px 14px;
+            transition: all 0.3s ease;
+        }
+
+        .keyword-input-wrap:focus-within {
+            border-color: rgba(99, 102, 241, 0.5);
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+        }
+
+        .keyword-input-wrap .icon {
+            font-size: 14px;
+            opacity: 0.7;
+        }
+
+        .keyword-input {
+            background: transparent;
+            border: none;
+            outline: none;
+            color: #e8eaed;
+            font-size: 13px;
+            width: 280px;
+            font-family: inherit;
+        }
+
+        .keyword-input::placeholder {
+            color: rgba(255, 255, 255, 0.35);
+        }
+
+        .last-update {
+            font-size: 12px;
+            color: rgba(255, 255, 255, 0.5);
+        }
+
+        .refresh-btn {
+            background: linear-gradient(135deg, #6366f1, #8b5cf6);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 12px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            box-shadow: 0 4px 16px rgba(99, 102, 241, 0.3);
+        }
+
+        .refresh-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(99, 102, 241, 0.5);
+        }
+
+        .refresh-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        /* ========== 主体两栏 ========== */
+        .main {
+            display: flex;
+            gap: 20px;
+            flex: 1;
+            min-height: 0;
+        }
+
+        /* ========== 左栏：热搜列表 ========== */
+        .panel-left {
+            width: 420px;
+            flex-shrink: 0;
+            display: flex;
+            flex-direction: column;
+            background: rgba(20, 20, 50, 0.5);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(99, 102, 241, 0.15);
+            border-radius: 18px;
+            overflow: hidden;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+        }
+
+        .panel-header {
+            padding: 18px 22px;
+            border-bottom: 1px solid rgba(99, 102, 241, 0.15);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .panel-title {
+            font-size: 15px;
+            font-weight: 700;
+            color: #a5b4fc;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .panel-title::before {
+            content: '';
+            width: 4px;
+            height: 16px;
+            background: linear-gradient(180deg, #6366f1, #a855f7);
+            border-radius: 2px;
+        }
+
+        .panel-badge {
+            font-size: 11px;
+            padding: 3px 10px;
+            background: rgba(99, 102, 241, 0.2);
+            color: #a5b4fc;
+            border-radius: 20px;
+            font-weight: 600;
+        }
+
+        .platform-tabs {
+            display: flex;
+            gap: 4px;
+            background: rgba(0, 0, 0, 0.25);
+            padding: 3px;
+            border-radius: 10px;
+        }
+
+        .platform-tab {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            padding: 6px 12px;
+            border: none;
+            background: transparent;
+            color: rgba(255, 255, 255, 0.55);
+            font-size: 12px;
+            font-weight: 600;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-family: inherit;
+        }
+
+        .platform-tab:hover {
+            color: rgba(255, 255, 255, 0.85);
+        }
+
+        .platform-tab.active {
+            background: linear-gradient(135deg, #6366f1, #a855f7);
+            color: white;
+            box-shadow: 0 2px 8px rgba(99, 102, 241, 0.4);
+        }
+
+        .filter-bar {
+            padding: 12px 22px;
+            border-bottom: 1px solid rgba(99, 102, 241, 0.1);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .filter-btn {
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.25), rgba(168, 85, 247, 0.25));
+            color: #a5b4fc;
+            border: 1px solid rgba(99, 102, 241, 0.35);
+            padding: 7px 16px;
+            border-radius: 10px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            white-space: nowrap;
+        }
+
+        .filter-btn:hover:not(:disabled) {
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.4), rgba(168, 85, 247, 0.4));
+            transform: translateY(-1px);
+        }
+
+        .filter-btn.active {
+            background: linear-gradient(135deg, #6366f1, #a855f7);
+            color: white;
+            border-color: transparent;
+            box-shadow: 0 4px 12px rgba(99, 102, 241, 0.35);
+        }
+
+        .filter-btn.clear-btn {
+            background: rgba(239, 68, 68, 0.15);
+            color: #fca5a5;
+            border-color: rgba(239, 68, 68, 0.3);
+        }
+
+        .filter-btn.clear-btn:hover {
+            background: rgba(239, 68, 68, 0.25);
+        }
+
+        .filter-info {
+            font-size: 11px;
+            color: rgba(255, 255, 255, 0.5);
+        }
+
+        .match-highlight {
+            background: linear-gradient(120deg, rgba(99, 102, 241, 0.4), rgba(168, 85, 247, 0.4));
+            color: #fff;
+            padding: 1px 4px;
+            border-radius: 4px;
+            font-weight: 700;
+        }
+
+        .hot-list {
+            list-style: none;
+            overflow-y: auto;
+            flex: 1;
+            scrollbar-width: thin;
+            scrollbar-color: rgba(99, 102, 241, 0.3) transparent;
+        }
+
+        .hot-list::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .hot-list::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        .hot-list::-webkit-scrollbar-thumb {
+            background: rgba(99, 102, 241, 0.3);
+            border-radius: 3px;
+        }
+
+        .hot-list::-webkit-scrollbar-thumb:hover {
+            background: rgba(99, 102, 241, 0.5);
+        }
+
+        .hot-item {
+            display: flex;
+            align-items: center;
+            padding: 12px 22px;
+            border-bottom: 1px solid rgba(99, 102, 241, 0.08);
+            cursor: pointer;
+            transition: all 0.2s ease;
+            gap: 12px;
+            position: relative;
+        }
+
+        .hot-item:last-child {
+            border-bottom: none;
+        }
+
+        .hot-item:hover {
+            background: rgba(99, 102, 241, 0.08);
+        }
+
+        .hot-item.active {
+            background: linear-gradient(90deg, rgba(99, 102, 241, 0.18) 0%, rgba(168, 85, 247, 0.08) 100%);
+            border-left: 3px solid #6366f1;
+            padding-left: 19px;
+        }
+
+        .hot-item.active::after {
+            content: '';
+            position: absolute;
+            right: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 6px;
+            height: 6px;
+            background: #6366f1;
+            border-radius: 50%;
+            box-shadow: 0 0 10px #6366f1;
+        }
+
+        .rank {
+            width: 28px;
+            height: 28px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 13px;
+            flex-shrink: 0;
+            background: rgba(255, 255, 255, 0.06);
+            color: rgba(255, 255, 255, 0.5);
+        }
+
+        .rank.top-1 {
+            background: linear-gradient(135deg, #ef4444, #dc2626);
+            color: white;
+            box-shadow: 0 2px 8px rgba(239, 68, 68, 0.4);
+        }
+
+        .rank.top-2 {
+            background: linear-gradient(135deg, #f97316, #ea580c);
+            color: white;
+            box-shadow: 0 2px 8px rgba(249, 115, 22, 0.4);
+        }
+
+        .rank.top-3 {
+            background: linear-gradient(135deg, #eab308, #ca8a04);
+            color: #1c1917;
+            box-shadow: 0 2px 8px rgba(234, 179, 8, 0.4);
+        }
+
+        .title-wrap {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .title {
+            font-size: 14px;
+            line-height: 1.4;
+            color: #d4d7e0;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            transition: color 0.2s ease;
+        }
+
+        .hot-item:hover .title {
+            color: #a5b4fc;
+        }
+
+        .hot-item.active .title {
+            color: #a5b4fc;
+            font-weight: 600;
+        }
+
+        .hot-value {
+            font-size: 11px;
+            color: rgba(255, 255, 255, 0.4);
+            margin-top: 4px;
+            display: none;
+        }
+
+        .hot-item.active .hot-value {
+            display: block;
+        }
+
+        .tag {
+            display: inline-block;
+            padding: 1px 6px;
+            border-radius: 4px;
+            font-size: 10px;
+            font-weight: 700;
+            margin-left: 6px;
+            vertical-align: middle;
+        }
+
+        .tag.hot {
+            background: rgba(239, 68, 68, 0.15);
+            color: #f87171;
+        }
+
+        .tag.new {
+            background: rgba(59, 130, 246, 0.15);
+            color: #60a5fa;
+        }
+
+        .tag.boiling {
+            background: rgba(219, 39, 119, 0.15);
+            color: #f472b6;
+        }
+
+        .item-actions {
+            display: flex;
+            gap: 6px;
+            flex-shrink: 0;
+            opacity: 0;
+            transition: opacity 0.2s ease;
+        }
+
+        .hot-item:hover .item-actions,
+        .hot-item.active .item-actions {
+            opacity: 1;
+        }
+
+        .action-mini-btn {
+            background: rgba(99, 102, 241, 0.2);
+            color: #a5b4fc;
+            border: 1px solid rgba(99, 102, 241, 0.3);
+            padding: 5px 10px;
+            border-radius: 8px;
+            font-size: 11px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            white-space: nowrap;
+        }
+
+        .action-mini-btn:hover:not(:disabled) {
+            background: rgba(99, 102, 241, 0.35);
+            transform: translateY(-1px);
+        }
+
+        .action-mini-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .action-mini-btn.img-btn {
+            background: rgba(236, 72, 153, 0.15);
+            color: #f472b6;
+            border-color: rgba(236, 72, 153, 0.3);
+        }
+
+        .action-mini-btn.img-btn:hover:not(:disabled) {
+            background: rgba(236, 72, 153, 0.3);
+        }
+
+        .item-img-wrap {
+            display: none;
+            padding: 12px 22px 14px 62px;
+            border-top: 1px solid rgba(99, 102, 241, 0.08);
+            background: rgba(0, 0, 0, 0.15);
+        }
+
+        .hot-item.has-image .item-img-wrap {
+            display: block;
+        }
+
+        .item-img {
+            width: 100%;
+            border-radius: 12px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+            display: block;
+        }
+
+        .item-img-loading, .item-img-error {
+            width: 100%;
+            height: 120px;
+            border-radius: 12px;
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px dashed rgba(99, 102, 241, 0.2);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            font-size: 12px;
+            color: rgba(255, 255, 255, 0.5);
+        }
+
+        .item-img-error {
+            color: #f87171;
+            border-color: rgba(239, 68, 68, 0.3);
+        }
+
+        .item-img-loading .spinner {
+            width: 24px;
+            height: 24px;
+            border-width: 2px;
+            margin-bottom: 0;
+        }
+
+        /* ========== 右栏：详情 + 文案 ========== */
+        .panel-right {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            background: rgba(20, 20, 50, 0.5);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(99, 102, 241, 0.15);
+            border-radius: 18px;
+            overflow: hidden;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+        }
+
+        .detail-section {
+            padding: 20px 28px;
+            border-bottom: 1px solid rgba(99, 102, 241, 0.15);
+            flex-shrink: 0;
+        }
+
+        .detail-label {
+            font-size: 12px;
+            color: rgba(255, 255, 255, 0.5);
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .detail-label::before {
+            content: '⚡';
+            font-size: 14px;
+        }
+
+        .detail-title {
+            font-size: 26px;
+            font-weight: 800;
+            line-height: 1.35;
+            background: linear-gradient(135deg, #e0e7ff 0%, #c4b5fd 50%, #ddd6fe 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 14px;
+        }
+
+        .detail-meta {
+            display: flex;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+
+        .meta-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 13px;
+            color: rgba(255, 255, 255, 0.6);
+        }
+
+        .meta-rank {
+            background: linear-gradient(135deg, #6366f1, #8b5cf6);
+            color: white;
+            padding: 4px 12px;
+            border-radius: 8px;
+            font-weight: 700;
+            font-size: 13px;
+        }
+
+        .generate-btn {
+            background: linear-gradient(135deg, #6366f1 0%, #a855f7 100%);
+            color: white;
+            border: none;
+            padding: 12px 28px;
+            border-radius: 14px;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 6px 20px rgba(99, 102, 241, 0.4);
+            margin-top: 18px;
+        }
+
+        .generate-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 28px rgba(99, 102, 241, 0.6);
+        }
+
+        .generate-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .generate-btn .icon {
+            font-size: 16px;
+        }
+
+        /* 文案区域 */
+        .output-row {
+            flex: 1;
+            display: flex;
+            gap: 16px;
+            padding: 16px 28px 20px;
+            min-height: 0;
+            overflow: hidden;
+        }
+
+        .output-card {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            min-height: 0;
+            background: rgba(0, 0, 0, 0.2);
+            border: 1px solid rgba(99, 102, 241, 0.1);
+            border-radius: 14px;
+            padding: 14px 18px;
+        }
+
+        .copy-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+            flex-shrink: 0;
+        }
+
+        .copy-title {
+            font-size: 15px;
+            font-weight: 700;
+            color: #a5b4fc;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .copy-title::before {
+            content: '';
+            width: 4px;
+            height: 16px;
+            background: linear-gradient(180deg, #6366f1, #a855f7);
+            border-radius: 2px;
+        }
+
+        .copy-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .action-btn {
+            background: rgba(99, 102, 241, 0.15);
+            color: #a5b4fc;
+            border: 1px solid rgba(99, 102, 241, 0.3);
+            padding: 7px 16px;
+            border-radius: 10px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .action-btn:hover:not(:disabled) {
+            background: rgba(99, 102, 241, 0.25);
+            transform: translateY(-1px);
+        }
+
+        .action-btn:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+
+        .copy-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            background: rgba(0, 0, 0, 0.25);
+            border: 1px solid rgba(99, 102, 241, 0.12);
+            border-radius: 14px;
+            padding: 22px 24px;
+            overflow-y: auto;
+            font-size: 15px;
+            line-height: 1.8;
+            color: #d4d7e0;
+            white-space: pre-wrap;
+            word-break: break-word;
+            scrollbar-width: thin;
+            scrollbar-color: rgba(99, 102, 241, 0.3) transparent;
+        }
+
+        .copy-content > * {
+            flex-shrink: 0;
+        }
+
+        .copy-content::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .copy-content::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        .copy-content::-webkit-scrollbar-thumb {
+            background: rgba(99, 102, 241, 0.3);
+            border-radius: 3px;
+        }
+
+        .img-content {
+            flex: 1;
+            background: rgba(0, 0, 0, 0.25);
+            border: 1px solid rgba(236, 72, 153, 0.12);
+            border-radius: 14px;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 200px;
+        }
+
+        .img-content img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            display: block;
+        }
+
+        .img-loading, .img-error {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            color: rgba(255, 255, 255, 0.4);
+            font-size: 13px;
+            padding: 20px;
+        }
+
+        .img-content .copy-placeholder-text {
+            transform: none;
+        }
+
+        .img-loading .spinner {
+            width: 36px;
+            height: 36px;
+            border-width: 3px;
+            margin-bottom: 0;
+        }
+
+        .img-error {
+            color: #f87171;
+        }
+
+        .copy-placeholder {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            color: rgba(255, 255, 255, 0.35);
+            text-align: center;
+            gap: 16px;
+        }
+
+        .copy-placeholder-icon {
+            font-size: 60px;
+            opacity: 0.5;
+            line-height: 1;
+            text-align: center;
+            width: 100%;
+        }
+
+        .copy-placeholder-text {
+            font-size: 14px;
+            line-height: 1.8;
+            width: 100%;
+            text-align: center;
+            transform: translateX(-42px);
+        }
+
+        .copy-loading {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100%;
+            color: rgba(255, 255, 255, 0.5);
+            gap: 16px;
+        }
+
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 3px solid rgba(99, 102, 241, 0.15);
+            border-top-color: #8b5cf6;
+            border-radius: 50%;
+            animation: spin 0.9s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-4px); }
+            75% { transform: translateX(4px); }
+        }
+
+        .copy-loading-text {
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .copy-error {
+            color: #f87171;
+            font-size: 14px;
+            line-height: 1.7;
+        }
+
+        .copy-error-title {
+            font-size: 15px;
+            font-weight: 700;
+            color: #f87171;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .strategy-section {
+            margin-bottom: 22px;
+        }
+
+        .strategy-section:last-child {
+            margin-bottom: 0;
+        }
+
+        .strategy-heading {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 15px;
+            font-weight: 700;
+            color: #a5b4fc;
+            margin-bottom: 14px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid rgba(99, 102, 241, 0.15);
+        }
+
+        .strategy-heading::before {
+            content: '';
+            width: 4px;
+            height: 18px;
+            background: linear-gradient(180deg, #6366f1, #a855f7);
+            border-radius: 2px;
+        }
+
+        .angle-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .angle-item {
+            background: rgba(99, 102, 241, 0.08);
+            border: 1px solid rgba(99, 102, 241, 0.15);
+            border-radius: 12px;
+            padding: 12px 16px;
+            transition: all 0.2s ease;
+        }
+
+        .angle-item:hover {
+            background: rgba(99, 102, 241, 0.14);
+            border-color: rgba(99, 102, 241, 0.25);
+        }
+
+        .angle-item.best {
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.18), rgba(168, 85, 247, 0.12));
+            border-color: rgba(168, 85, 247, 0.35);
+        }
+
+        .angle-name {
+            font-weight: 700;
+            font-size: 14px;
+            color: #c4b5fd;
+            margin-bottom: 6px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .angle-item.best .angle-name::after {
+            content: '⭐ 推荐';
+            font-size: 10px;
+            font-weight: 600;
+            padding: 2px 8px;
+            background: linear-gradient(135deg, #6366f1, #a855f7);
+            color: white;
+            border-radius: 6px;
+        }
+
+        .angle-desc {
+            font-size: 13px;
+            line-height: 1.7;
+            color: rgba(255, 255, 255, 0.72);
+        }
+
+        .angle-field {
+            display: flex;
+            gap: 10px;
+            margin-top: 8px;
+            font-size: 13px;
+            line-height: 1.7;
+            align-items: flex-start;
+        }
+
+        .angle-field-label {
+            flex-shrink: 0;
+            font-size: 11px;
+            font-weight: 700;
+            color: #a5b4fc;
+            background: rgba(99, 102, 241, 0.15);
+            padding: 2px 8px;
+            border-radius: 6px;
+            white-space: nowrap;
+            margin-top: 2px;
+        }
+
+        .angle-item.best .angle-field-label {
+            background: rgba(168, 85, 247, 0.25);
+            color: #c4b5fd;
+        }
+
+        .angle-field-text {
+            color: rgba(255, 255, 255, 0.78);
+            flex: 1;
+        }
+
+        .copy-example-box {
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.12), rgba(236, 72, 153, 0.08));
+            border: 1px solid rgba(168, 85, 247, 0.25);
+            border-radius: 14px;
+            padding: 18px 20px;
+            position: relative;
+        }
+
+        .copy-example-box::before {
+            content: '💬 推荐文案';
+            position: absolute;
+            top: -10px;
+            left: 16px;
+            font-size: 11px;
+            font-weight: 700;
+            padding: 2px 10px;
+            background: linear-gradient(135deg, #6366f1, #ec4899);
+            color: white;
+            border-radius: 6px;
+        }
+
+        .copy-example-text {
+            font-size: 14px;
+            line-height: 1.85;
+            color: #e8e6f0;
+            padding-top: 4px;
+        }
+
+        /* 加载 & 错误 提示 */
+        .panel-loading, .panel-error, .panel-empty {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 40px 20px;
+            color: rgba(255, 255, 255, 0.5);
+            text-align: center;
+            gap: 12px;
+        }
+
+        .panel-loading .spinner {
+            width: 36px;
+            height: 36px;
+            border-width: 3px;
+        }
+
+        .panel-loading-text {
+            font-size: 14px;
+        }
+
+        .panel-error-icon, .panel-empty-icon {
+            font-size: 48px;
+            opacity: 0.7;
+        }
+
+        .panel-error-title {
+            font-size: 16px;
+            font-weight: 700;
+            color: #f87171;
+        }
+
+        .panel-error-msg {
+            font-size: 13px;
+            line-height: 1.6;
+            max-width: 320px;
+        }
+
+        .panel-error-btn {
+            margin-top: 8px;
+            background: rgba(99, 102, 241, 0.2);
+            color: #a5b4fc;
+            border: 1px solid rgba(99, 102, 241, 0.3);
+            padding: 8px 20px;
+            border-radius: 10px;
+            font-size: 13px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .panel-error-btn:hover {
+            background: rgba(99, 102, 241, 0.3);
+        }
+
+        /* file:// 警告 */
+        .file-warning {
+            background: rgba(239, 68, 68, 0.15);
+            border: 1px solid rgba(239, 68, 68, 0.3);
+            border-radius: 14px;
+            padding: 24px;
+            color: #fca5a5;
+            max-width: 500px;
+            margin: 40px auto;
+            text-align: center;
+        }
+
+        .file-warning h3 {
+            margin-bottom: 10px;
+            color: #f87171;
+        }
+
+        .file-warning p {
+            font-size: 14px;
+            line-height: 1.7;
+        }
+
+        .file-warning code {
+            background: rgba(0, 0, 0, 0.3);
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-family: monospace;
+        }
+
+        /* ========== 响应式 ========== */
+        @media (max-width: 1100px) {
+            .output-row {
+                flex-direction: column;
+            }
+            .img-content {
+                min-height: 280px;
+            }
+        }
+
+        @media (max-width: 960px) {
+            .main {
+                flex-direction: column;
+            }
+
+            .panel-left {
+                width: 100%;
+                max-height: 280px;
+                flex-shrink: 0;
+            }
+
+            .panel-right {
+                flex: 1;
+                min-height: 0;
+            }
+
+            .detail-title {
+                font-size: 20px;
+            }
+
+            .output-row {
+                padding: 14px 20px 18px;
+            }
+
+            .keyword-input {
+                width: 200px;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .app {
+                padding: 12px;
+            }
+
+            .navbar {
+                padding: 12px 18px;
+                flex-direction: column;
+                gap: 12px;
+                align-items: stretch;
+            }
+
+            .nav-right {
+                flex-direction: column;
+                gap: 10px;
+                align-items: stretch;
+            }
+
+            .keyword-input-wrap {
+                width: 100%;
+            }
+
+            .keyword-input {
+                width: 100%;
+            }
+
+            .logo-text h1 {
+                font-size: 16px;
+            }
+
+            .panel-header {
+                padding: 14px 18px;
+            }
+
+            .hot-item {
+                padding: 10px 18px;
+            }
+
+            .detail-section, .copy-section {
+                padding: 20px;
+            }
+
+            .detail-title {
+                font-size: 18px;
+            }
+
+            .generate-btn {
+                width: 100%;
+                justify-content: center;
+            }
+
+            .copy-content {
+                font-size: 14px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="app">
+        <!-- 顶部导航 -->
+        <nav class="navbar">
+            <div class="logo">
+                <div class="logo-icon">⚒️</div>
+                <div class="logo-text">
+                    <h1>热点营销工坊</h1>
+                    <p>多平台热搜 · AI 借势文案 · 一键配图</p>
+                </div>
+            </div>
+            <div class="nav-right">
+                <div class="keyword-input-wrap">
+                    <span class="icon">🏷️</span>
+                    <input type="text" class="keyword-input" id="keywordInput" placeholder="你的品牌/产品是什么？如：零食, 奶茶">
+                </div>
+                <span class="last-update" id="lastUpdate"></span>
+                <button class="refresh-btn" id="refreshBtn">
+                    <span>🔄</span>
+                    <span>刷新热搜</span>
+                </button>
+            </div>
+        </nav>
+
+        <!-- 主体两栏 -->
+        <div class="main">
+            <!-- 左栏：热搜列表 -->
+            <aside class="panel-left">
+                <div class="panel-header">
+                    <div class="platform-tabs">
+                        <button class="platform-tab active" data-platform="weibo">
+                            <span>🐦</span><span>微博</span>
+                        </button>
+                        <button class="platform-tab" data-platform="douyin">
+                            <span>🎵</span><span>抖音</span>
+                        </button>
+                        <button class="platform-tab" data-platform="xiaohongshu">
+                            <span>📕</span><span>小红书</span>
+                        </button>
+                    </div>
+                    <span class="panel-badge" id="hotCount">--</span>
+                </div>
+                <div class="filter-bar">
+                    <button class="filter-btn" id="filterBtn">
+                        <span>🔍</span>
+                        <span>搜索热点</span>
+                    </button>
+                    <span class="filter-info" id="filterInfo"></span>
+                </div>
+                <ul class="hot-list" id="hotList">
+                    <div class="panel-loading">
+                        <div class="spinner"></div>
+                        <div class="panel-loading-text">加载中...</div>
+                    </div>
+                </ul>
+            </aside>
+
+            <!-- 右栏：详情 + 文案 -->
+            <main class="panel-right">
+                <div class="detail-section" id="detailSection">
+                    <div class="detail-label">当前热点</div>
+                    <div class="detail-title" id="detailTitle">点击左侧热搜查看详情</div>
+                    <div class="detail-meta" id="detailMeta">
+                        <div class="meta-item">
+                            <span>🔥 选择一条热搜开始生成文案</span>
+                        </div>
+                    </div>
+                    <div style="display: flex; gap: 12px; flex-wrap: wrap;">
+                        <button class="generate-btn" id="generateBtn" disabled>
+                            <span class="icon">✨</span>
+                            <span>生成文案</span>
+                        </button>
+                        <button class="generate-btn" id="generateImgBtn" disabled style="background: linear-gradient(135deg, #ec4899 0%, #8b5cf6 100%); box-shadow: 0 6px 20px rgba(236, 72, 153, 0.4);">
+                            <span class="icon">🎨</span>
+                            <span>生成配图</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="output-row">
+                    <div class="output-card">
+                        <div class="copy-header">
+                            <div class="copy-title">AI 文案</div>
+                            <div class="copy-actions">
+                                <button class="action-btn" id="copyBtn" disabled>
+                                    <span>📋</span>
+                                    <span>复制</span>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="copy-content" id="copyContent">
+                            <div class="copy-placeholder">
+                                <div class="copy-placeholder-icon">✍️</div>
+                                <div class="copy-placeholder-text">
+                                    点击上方「生成文案」<br>获取借势营销文案
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="output-card">
+                        <div class="copy-header">
+                            <div class="copy-title" style="color: #f9a8d4;">AI 配图</div>
+                            <div class="copy-actions">
+                                <button class="action-btn" id="downloadImgBtn" disabled style="background: rgba(236, 72, 153, 0.15); color: #f472b6; border-color: rgba(236, 72, 153, 0.3);">
+                                    <span>💾</span>
+                                    <span>下载</span>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="img-content" id="imgContent">
+                            <div class="copy-placeholder">
+                                <div class="copy-placeholder-icon">🖼️</div>
+                                <div class="copy-placeholder-text">
+                                    点击上方「生成配图」<br>获取热点主题配图
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <script>
+        // ====== 数据源配置 ======
+        const PLATFORMS = {
+            weibo: { label: '微博', targetUrl: 'https://uapis.cn/api/v1/misc/hotboard?type=weibo' },
+            douyin: { label: '抖音', targetUrl: 'https://uapis.cn/api/v1/misc/hotboard?type=douyin' },
+            xiaohongshu: { label: '小红书', targetUrl: 'https://uapis.cn/api/v1/misc/hotboard?type=xiaohongshu' }
+        };
+
+        function buildSources(platform) {
+            const p = PLATFORMS[platform] || PLATFORMS.weibo;
+            const encoded = encodeURIComponent(p.targetUrl);
+            return [
+                { name: `本地服务器`, build: () => `/api/hot?platform=${platform}` },
+                { name: 'allorigins.win 代理', build: () => 'https://api.allorigins.win/raw?url=' + encoded },
+                { name: 'corsproxy.io 代理', build: () => 'https://corsproxy.io/?' + encoded },
+                { name: 'codetabs.com 代理', build: () => 'https://api.codetabs.com/v1/proxy?quest=' + encoded }
+            ];
+        }
+
+        let currentPlatform = 'weibo';
+        let API_SOURCES = buildSources(currentPlatform);
+
+        // ====== DOM 元素 ======
+        const hotList = document.getElementById('hotList');
+        const hotCount = document.getElementById('hotCount');
+        const lastUpdate = document.getElementById('lastUpdate');
+        const refreshBtn = document.getElementById('refreshBtn');
+        const detailTitle = document.getElementById('detailTitle');
+        const detailMeta = document.getElementById('detailMeta');
+        const generateBtn = document.getElementById('generateBtn');
+        const generateImgBtn = document.getElementById('generateImgBtn');
+        const copyContent = document.getElementById('copyContent');
+        const copyBtn = document.getElementById('copyBtn');
+        const imgContent = document.getElementById('imgContent');
+        const downloadImgBtn = document.getElementById('downloadImgBtn');
+        const keywordInput = document.getElementById('keywordInput');
+        const filterBtn = document.getElementById('filterBtn');
+        const filterInfo = document.getElementById('filterInfo');
+
+        // ====== 状态 ======
+        let currentSourceIndex = 0;
+        let hotData = [];
+        let activeIndex = -1;
+        let currentCopyText = '';
+        let currentImageEl = null;
+        const itemImages = {};
+        let filterKeywords = [];
+        let isFilterActive = false;
+
+        // ====== 工具函数 ======
+        function getTagClass(tag) {
+            if (!tag) return '';
+            const t = String(tag).toLowerCase();
+            if (t.includes('热')) return 'hot';
+            if (t.includes('新')) return 'new';
+            if (t.includes('沸')) return 'boiling';
+            return '';
+        }
+
+        function setRankClass(index) {
+            if (index === 0) return 'top-1';
+            if (index === 1) return 'top-2';
+            if (index === 2) return 'top-3';
+            return '';
+        }
+
+        function extractList(data) {
+            if (!data) return [];
+            if (Array.isArray(data)) return data;
+            if (data.list && Array.isArray(data.list)) return data.list;
+            if (data.data && Array.isArray(data.data)) return data.data;
+            if (data.result && Array.isArray(data.result)) return data.result;
+            if (data.data && data.data.list && Array.isArray(data.data.list)) return data.data.list;
+            return [];
+        }
+
+        const DOUYIN_LABELS = { 1: '热', 2: '新', 3: '沸', 4: '爆' };
+
+        function normalizeItem(item) {
+            if (typeof item === 'string') return { title: item, tag: '', hot_value: '' };
+            let tag = item.tag || item.hotTag || '';
+            if (!tag && item.extra && item.extra.label != null) {
+                const lbl = item.extra.label;
+                tag = DOUYIN_LABELS[lbl] || (typeof lbl === 'string' ? lbl : '');
+            }
+            if (!tag && item.label != null) {
+                const lbl = item.label;
+                tag = DOUYIN_LABELS[lbl] || (typeof lbl === 'string' ? lbl : '');
+            }
+            if (!tag && item.extra && item.extra.type && item.extra.type !== '无') {
+                tag = item.extra.type;
+            }
+            if (tag === '无') tag = '';
+            return {
+                title: item.title || item.name || item.word || item.text || '未知标题',
+                tag,
+                hot_value: item.hot_value || (item.extra && item.extra.hot_value) || item.hot || item.heat || ''
+            };
+        }
+
+        function formatHotValue(val) {
+            if (!val) return '';
+            if (typeof val === 'string') {
+                if (val.endsWith('w') || val.endsWith('W')) {
+                    return parseFloat(val) + ' 万';
+                }
+                const num = parseInt(val);
+                if (isNaN(num)) return val;
+                if (num >= 10000) return (num / 10000).toFixed(1) + ' 万';
+                return num + '';
+            }
+            if (val >= 10000) return (val / 10000).toFixed(1) + ' 万';
+            return val + '';
+        }
+
+        function highlightKeywords(title, keywords) {
+            if (!keywords || keywords.length === 0) return title;
+            let result = title;
+            const sorted = [...keywords].sort((a, b) => b.length - a.length);
+            for (const kw of sorted) {
+                const regex = new RegExp(`(${kw.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})`, 'gi');
+                result = result.replace(regex, '<span class="match-highlight">$1</span>');
+            }
+            return result;
+        }
+
+        function updateLastUpdateTime(sourceName) {
+            const now = new Date();
+            const timeStr = now.toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+            lastUpdate.textContent = sourceName ? `更新于 ${timeStr} · ${sourceName}` : `更新于 ${timeStr}`;
+        }
+
+        // ====== 渲染热搜列表 ======
+        function renderHotList(list) {
+            if (!list || list.length === 0) {
+                hotList.innerHTML = `
+                    <div class="panel-empty">
+                        <div class="panel-empty-icon">📭</div>
+                        <div>暂无热搜数据</div>
+                    </div>
+                `;
+                hotCount.textContent = '0';
+                return;
+            }
+
+            hotData = list;
+            hotCount.textContent = list.length + ' 条';
+
+            let displayList = list.map((item, i) => ({ item, originalIndex: i }));
+
+            if (isFilterActive && filterKeywords.length > 0) {
+                const kw = filterKeywords[0].toLowerCase();
+                const filtered = [];
+                for (let i = 0; i < list.length; i++) {
+                    const item = normalizeItem(list[i]);
+                    if (item.title.toLowerCase().includes(kw)) {
+                        filtered.push({ item: list[i], originalIndex: i, matchKeyword: filterKeywords[0] });
+                    }
+                }
+                displayList = filtered;
+                filterInfo.textContent = `找到 ${filtered.length} 条`;
+                filterBtn.classList.add('active');
+                filterBtn.innerHTML = '<span>✕</span><span>清除搜索</span>';
+            } else {
+                filterInfo.textContent = '';
+                filterBtn.classList.remove('active');
+                filterBtn.innerHTML = '<span>🔍</span><span>搜索热点</span>';
+            }
+
+            if (isFilterActive && displayList.length === 0) {
+                hotList.innerHTML = `
+                    <div class="panel-empty">
+                        <div class="panel-empty-icon">🔍</div>
+                        <div style="font-size: 15px; font-weight: 600; color: rgba(255,255,255,0.7);">没有找到匹配的热搜</div>
+                        <div style="font-size: 13px; color: rgba(255,255,255,0.45); max-width: 260px; line-height: 1.6;">试试其他关键词，或查看全部热点</div>
+                        <button class="panel-error-btn" id="clearFilterBtn">查看全部热点</button>
+                    </div>
+                `;
+                const clearBtn = document.getElementById('clearFilterBtn');
+                if (clearBtn) clearBtn.addEventListener('click', clearFilter);
+                return;
+            }
+
+            const items = displayList.map(({ item: rawItem, originalIndex, matchKeyword }) => {
+                const item = normalizeItem(rawItem);
+                const tagClass = getTagClass(item.tag);
+                const rankClass = setRankClass(originalIndex);
+                const safeTitle = item.title.replace(/"/g, '&quot;');
+                let displayTitle = item.title;
+                if (matchKeyword) {
+                    displayTitle = highlightKeywords(item.title, [matchKeyword]);
+                }
+                if (item.tag && tagClass) {
+                    displayTitle = `${displayTitle}<span class="tag ${tagClass}">${item.tag}</span>`;
+                }
+                const hotVal = formatHotValue(item.hot_value);
+
+                return `
+                    <li class="hot-item" data-index="${originalIndex}" data-title="${safeTitle}">
+                        <div class="rank ${rankClass}">${originalIndex + 1}</div>
+                        <div class="title-wrap">
+                            <div class="title">${displayTitle}</div>
+                            ${hotVal ? `<div class="hot-value">🔥 ${hotVal}</div>` : ''}
+                        </div>
+                        <div class="item-actions">
+                            <button class="action-mini-btn copy-btn" data-index="${originalIndex}">✨文案</button>
+                            <button class="action-mini-btn img-btn" data-index="${originalIndex}">🎨配图</button>
+                        </div>
+                    </li>
+                `;
+            }).join('');
+
+            hotList.innerHTML = items;
+
+            hotList.querySelectorAll('.hot-item').forEach(el => {
+                el.addEventListener('click', (e) => {
+                    if (e.target.closest('.action-mini-btn')) return;
+                    const idx = parseInt(el.dataset.index);
+                    selectHotItem(idx);
+                });
+            });
+
+            hotList.querySelectorAll('.copy-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    const idx = parseInt(btn.dataset.index);
+                    selectHotItem(idx);
+                    generateCopy();
+                });
+            });
+
+            hotList.querySelectorAll('.img-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    const idx = parseInt(btn.dataset.index);
+                    selectHotItem(idx);
+                    generateImage(idx, btn);
+                });
+            });
+
+            if (list.length > 0) {
+                selectHotItem(0);
+            }
+        }
+
+        // ====== 搜索功能 ======
+        function toggleFilter() {
+            const searchText = prompt('输入关键词搜索热搜标题：');
+            if (searchText === null) return;
+            const kw = searchText.trim();
+            if (!kw) {
+                if (isFilterActive) clearFilter();
+                return;
+            }
+            filterKeywords = [kw];
+            isFilterActive = true;
+            if (hotData.length > 0) {
+                renderHotList(hotData);
+            }
+        }
+
+        function clearFilter() {
+            isFilterActive = false;
+            filterKeywords = [];
+            if (hotData.length > 0) {
+                renderHotList(hotData);
+            }
+        }
+
+        // ====== 平台切换 ======
+        function switchPlatform(platform) {
+            if (platform === currentPlatform || !PLATFORMS[platform]) return;
+            currentPlatform = platform;
+            API_SOURCES = buildSources(platform);
+            currentSourceIndex = 0;
+            isFilterActive = false;
+            filterKeywords = [];
+            hotData = [];
+            activeIndex = -1;
+
+            document.querySelectorAll('.platform-tab').forEach(tab => {
+                tab.classList.toggle('active', tab.dataset.platform === platform);
+            });
+
+            filterInfo.textContent = '';
+            filterBtn.classList.remove('active');
+            filterBtn.innerHTML = '<span>🔍</span><span>搜索热点</span>';
+
+            resetCopyArea();
+            resetImgArea();
+            generateBtn.disabled = true;
+            generateImgBtn.disabled = true;
+            detailTitle.textContent = '点击左侧热搜查看详情';
+            detailMeta.innerHTML = '<div class="meta-item"><span>🔥 选择一条热搜开始生成文案</span></div>';
+
+            fetchHotList();
+        }
+
+        // ====== 选中热搜 ======
+        function selectHotItem(index) {
+            if (index < 0 || index >= hotData.length) return;
+            activeIndex = index;
+
+            hotList.querySelectorAll('.hot-item').forEach((el, i) => {
+                el.classList.toggle('active', i === index);
+            });
+
+            const item = normalizeItem(hotData[index]);
+            detailTitle.textContent = item.title;
+
+            const hotVal = formatHotValue(item.hot_value);
+            let metaHtml = `<span class="meta-rank">#${index + 1} 热搜榜</span>`;
+            if (hotVal) metaHtml += `<div class="meta-item">🔥 ${hotVal} 热度</div>`;
+            if (item.tag) metaHtml += `<div class="meta-item">🏷️ ${item.tag}</div>`;
+            detailMeta.innerHTML = metaHtml;
+
+            generateBtn.disabled = false;
+            generateImgBtn.disabled = false;
+            resetCopyArea();
+            resetImgArea();
+
+            if (itemImages[index]) {
+                showImageInPanel(itemImages[index]);
+            }
+        }
+
+        // ====== 文案区域 ======
+        function resetCopyArea() {
+            currentCopyText = '';
+            copyBtn.disabled = true;
+            copyContent.innerHTML = `
+                <div class="copy-placeholder">
+                    <div class="copy-placeholder-icon">✨</div>
+                    <div class="copy-placeholder-text">
+                        点击上方「AI 生成借势文案」<br>
+                        为当前热点生成创意营销文案
+                    </div>
+                </div>
+            `;
+        }
+
+        function setCopyLoading() {
+            currentCopyText = '';
+            copyBtn.disabled = true;
+            generateBtn.disabled = true;
+            const item = activeIndex >= 0 ? normalizeItem(hotData[activeIndex]) : null;
+            const kw = keywordInput.value.trim();
+            const hotTitle = item ? item.title : '';
+            generateBtn.innerHTML = `<span class="icon">⏳</span><span>为「${kw}」生成中...</span>`;
+            copyContent.innerHTML = `
+                <div class="copy-loading">
+                    <div class="spinner"></div>
+                    <div class="copy-loading-text">
+                        AI 正在为你的产品「<b style="color:#c4b5fd;">${escapeHtml(kw)}</b>」<br>
+                        × 热点「<b style="color:#c4b5fd;">${escapeHtml(hotTitle)}</b>」<br>
+                        想借势角度，请稍候...
+                    </div>
+                </div>
+            `;
+        }
+
+        function setCopyText(html, plainText) {
+            currentCopyText = plainText || html;
+            copyBtn.disabled = false;
+            copyContent.innerHTML = html;
+            generateBtn.disabled = false;
+            generateBtn.innerHTML = '<span class="icon">🔄</span><span>重新生成</span>';
+        }
+
+        function setCopyError(msg) {
+            currentCopyText = '';
+            copyBtn.disabled = true;
+            generateBtn.disabled = false;
+            generateBtn.innerHTML = '<span class="icon">✨</span><span>AI 生成借势文案</span>';
+            copyContent.innerHTML = `
+                <div class="copy-error">
+                    <div class="copy-error-title">⚠️ 生成失败</div>
+                    <div>${msg}</div>
+                </div>
+            `;
+        }
+
+        // ====== 解析 AI 返回 ======
+        function extractCopyText(data) {
+            if (!data) return '';
+            if (data.output && data.output.output && data.output.output.text) return data.output.output.text;
+            if (data.output && data.output.text) return data.output.text;
+            if (data.output && data.output.choices && data.output.choices.length > 0)
+                return data.output.choices[0].message.content || '';
+            if (data.choices && data.choices.length > 0)
+                return data.choices[0].message.content || '';
+            return '';
+        }
+
+        function parseStrategyText(raw) {
+            const text = raw.trim();
+            const angles = [];
+            let copyExample = '';
+
+            // 切分"一、借势切入点分析" 与 "二、推荐文案示例"
+            const partSplit = text.split(/\n二、\s*推荐文案示例/);
+            const angleSection = partSplit[0] || text;
+            copyExample = partSplit[1] ? partSplit[1].trim() : '';
+
+            // 兜底：从全文末尾抓"推荐文案示例"后的内容
+            if (!copyExample) {
+                const alt = text.match(/推荐文案示例[：:]?\s*\n([\s\S]+)$/);
+                if (alt) copyExample = alt[1].trim();
+            }
+
+            // 去掉开头的"一、借势切入点分析"标题行
+            const cleanAngleSection = angleSection
+                .replace(/^[\s\S]*?借势切入点分析[\s\S]*?\n/i, '')
+                .trim();
+
+            // 按"切入角度N"切块（支持纯文本和 **加粗** 两种格式）
+            const angleBlocks = cleanAngleSection.split(/\n(?=\*?\*?切入角度\s*\d+\s*[：:])/);
+
+            for (const block of angleBlocks) {
+                const trimmed = block.trim().replace(/^\*+|\*+$/g, '').trim();
+                if (!trimmed || !/^切入角度\s*\d+/i.test(trimmed)) continue;
+
+                // 第一行：切入角度N：[标题]
+                const firstLineEnd = trimmed.indexOf('\n');
+                const firstLine = (firstLineEnd > 0 ? trimmed.substring(0, firstLineEnd) : trimmed).trim();
+                const nameMatch = firstLine.match(/切入角度\s*\d+\s*[：:]\s*(.+)/);
+                const name = nameMatch ? nameMatch[1].trim().replace(/^[\[【]|[\]】]$/g, '') : firstLine;
+
+                const body = firstLineEnd > 0 ? trimmed.substring(firstLineEnd + 1).trim() : '';
+
+                // 提取三个子字段（支持 🎯 情绪锚点 这种带 emoji 前缀的格式）
+                const fields = {};
+                const fieldRegex = /[^\u4e00-\u9fa5\w]*?(情绪锚点|创意玩法|适合平台)\s*[：:]\s*([^\n]+)/g;
+                let fm;
+                while ((fm = fieldRegex.exec(body)) !== null) {
+                    fields[fm[1]] = fm[2].trim();
+                }
+
+                // 兜底描述：如果没匹配到字段，就用整个 body
+                const desc = (fields.创意玩法 || body).trim();
+
+                angles.push({
+                    name,
+                    emotion: fields.情绪锚点 || '',
+                    play: fields.创意玩法 || '',
+                    platform: fields.适合平台 || '',
+                    desc
+                });
+            }
+
+            let html = '';
+
+            if (angles.length > 0) {
+                html += '<div class="strategy-section">';
+                html += '<div class="strategy-heading">借势切入点分析</div>';
+                html += '<div class="angle-list">';
+                angles.forEach((angle, i) => {
+                    const isBest = i === 0;
+                    html += `<div class="angle-item ${isBest ? 'best' : ''}">`;
+                    html += `<div class="angle-name">${i + 1}. ${escapeHtml(angle.name)}</div>`;
+                    if (angle.emotion) {
+                        html += `<div class="angle-field"><span class="angle-field-label">🎯 情绪锚点</span><span class="angle-field-text">${escapeHtml(angle.emotion)}</span></div>`;
+                    }
+                    if (angle.play) {
+                        html += `<div class="angle-field"><span class="angle-field-label">💡 创意玩法</span><span class="angle-field-text">${escapeHtml(angle.play)}</span></div>`;
+                    }
+                    if (angle.platform) {
+                        html += `<div class="angle-field"><span class="angle-field-label">📱 适合平台</span><span class="angle-field-text">${escapeHtml(angle.platform)}</span></div>`;
+                    }
+                    if (!angle.emotion && !angle.play && !angle.platform && angle.desc) {
+                        html += `<div class="angle-desc">${escapeHtml(angle.desc)}</div>`;
+                    }
+                    html += '</div>';
+                });
+                html += '</div></div>';
+            }
+
+            if (copyExample) {
+                html += '<div class="strategy-section">';
+                html += '<div class="strategy-heading">推荐文案示例</div>';
+                html += '<div class="copy-example-box">';
+                html += `<div class="copy-example-text">${escapeHtml(copyExample).replace(/\n/g, '<br>')}</div>`;
+                html += '</div></div>';
+            }
+
+            if (!html) {
+                html = `<div>${escapeHtml(text).replace(/\n/g, '<br>')}</div>`;
+            }
+
+            const plainText = copyExample || text;
+
+            return { html, plainText };
+        }
+
+        function escapeHtml(str) {
+            const div = document.createElement('div');
+            div.textContent = str;
+            return div.innerHTML;
+        }
+
+        // ====== 生成文案 ======
+        async function generateCopy() {
+            if (activeIndex < 0) return;
+            const item = normalizeItem(hotData[activeIndex]);
+            const title = item.title;
+            const keywords = keywordInput.value.trim();
+
+            if (!keywords) {
+                copyContent.innerHTML = `
+                    <div class="copy-error">
+                        <div class="copy-error-title">🏷️ 还没告诉我你的产品</div>
+                        <div>请在右上角输入框填写你的品牌/产品（例如：零食、奶茶、护肤品），<br>AI 才能针对你的产品想借势角度。</div>
+                    </div>
+                `;
+                keywordInput.focus();
+                keywordInput.style.animation = 'none';
+                keywordInput.offsetHeight;
+                keywordInput.style.animation = 'shake 0.4s ease';
+                return;
+            }
+
+            setCopyLoading();
+            generateBtn.innerHTML = `<span class="icon">⏳</span><span>为「${keywords}」生成中...</span>`;
+
+            try {
+                const response = await fetch('/api/generate', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ title, keywords })
+                });
+
+                const data = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(data.error || `请求失败 (HTTP ${response.status})`);
+                }
+
+                const rawText = extractCopyText(data);
+                if (rawText) {
+                    const parsed = parseStrategyText(rawText);
+                    setCopyText(parsed.html, parsed.plainText);
+                } else {
+                    setCopyError('AI 未返回有效文案，请重试。');
+                }
+            } catch (error) {
+                console.error('生成文案失败:', error);
+                setCopyError(
+                    (error.message || '未知错误') +
+                    '<br><br>请检查网络连接，或确认 API Key 已正确配置。'
+                );
+            }
+        }
+
+        // ====== 配图区域 ======
+        function resetImgArea() {
+            currentImageEl = null;
+            downloadImgBtn.disabled = true;
+            generateImgBtn.innerHTML = '<span class="icon">🎨</span><span>生成配图</span>';
+            imgContent.innerHTML = `
+                <div class="copy-placeholder">
+                    <div class="copy-placeholder-icon">🖼️</div>
+                    <div class="copy-placeholder-text">
+                        点击上方「生成配图」<br>获取热点主题配图
+                    </div>
+                </div>
+            `;
+        }
+
+        function setImgLoading() {
+            currentImageEl = null;
+            downloadImgBtn.disabled = true;
+            generateImgBtn.disabled = true;
+            generateImgBtn.innerHTML = '<span class="icon">⏳</span><span>生成中...</span>';
+            imgContent.innerHTML = `
+                <div class="img-loading">
+                    <div class="spinner"></div>
+                    <div>AI 正在绘制中，请稍候...</div>
+                </div>
+            `;
+        }
+
+        function showImageInPanel(imgEl) {
+            currentImageEl = imgEl;
+            downloadImgBtn.disabled = false;
+            generateImgBtn.disabled = false;
+            generateImgBtn.innerHTML = '<span class="icon">🔄</span><span>重新生成</span>';
+            imgContent.innerHTML = '';
+            const clone = imgEl.cloneNode();
+            clone.style.width = '100%';
+            clone.style.height = '100%';
+            clone.style.objectFit = 'contain';
+            imgContent.appendChild(clone);
+        }
+
+        function setImgError(msg) {
+            setImgErrorHtml(msg);
+        }
+
+        function setImgErrorHtml(html) {
+            currentImageEl = null;
+            downloadImgBtn.disabled = true;
+            generateImgBtn.disabled = false;
+            generateImgBtn.innerHTML = '<span class="icon">🎨</span><span>生成配图</span>';
+            imgContent.innerHTML = `
+                <div class="img-error">
+                    <div style="font-size: 36px;">😔</div>
+                    <div style="font-weight: 600; margin-bottom: 6px;">图片生成失败</div>
+                    <div style="font-size: 12px; opacity: 0.8; max-width: 280px;">${html || '请稍后重试'}</div>
+                </div>
+            `;
+        }
+
+        async function generateImage(index, listBtn) {
+            if (index < 0 || index >= hotData.length) return;
+            const item = normalizeItem(hotData[index]);
+            const title = item.title;
+            const prompt = `${title}，社交媒体配图，精美插画风格，色彩鲜明，有吸引力`;
+
+            setImgLoading();
+            if (listBtn) {
+                listBtn.disabled = true;
+                listBtn.textContent = '生成中...';
+            }
+
+            try {
+                const encodedPrompt = encodeURIComponent(prompt);
+                const imgUrl = `https://image.pollinations.ai/prompt/${encodedPrompt}?width=512&height=512&nologo=true&model=flux`;
+                const img = await loadImageWithTimeout(imgUrl, 60000);
+
+                itemImages[index] = img;
+
+                if (index === activeIndex) {
+                    showImageInPanel(img);
+                }
+
+            } catch (error) {
+                console.error('图片生成失败:', error);
+                const errHtml = getImgErrorHtml(error);
+                if (index === activeIndex) {
+                    setImgErrorHtml(errHtml);
+                }
+            } finally {
+                if (listBtn) {
+                    listBtn.disabled = false;
+                    listBtn.textContent = '🎨配图';
+                }
+                generateImgBtn.disabled = false;
+                generateImgBtn.innerHTML = '<span class="icon">🎨</span><span>生成配图</span>';
+            }
+        }
+
+        function loadImageWithTimeout(url, timeoutMs) {
+            return new Promise((resolve, reject) => {
+                const img = new Image();
+                const timer = setTimeout(() => {
+                    img.src = '';
+                    reject(new Error('图片加载超时'));
+                }, timeoutMs);
+
+                img.onload = () => {
+                    clearTimeout(timer);
+                    resolve(img);
+                };
+                img.onerror = () => {
+                    clearTimeout(timer);
+                    reject(new Error('图片加载失败'));
+                };
+                img.src = url;
+            });
+        }
+
+        function getImgErrorHtml(error) {
+            const msg = error.message || '未知错误';
+            if (msg === 'TIMEOUT') {
+                return '生成超时。<br><br>请检查网络连接后重试。';
+            }
+            return msg + '<br><br>请稍后重试，或检查网络连接。';
+        }
+
+        // ====== 下载图片 ======
+        function downloadImage() {
+            if (!currentImageEl || !currentImageEl.src) return;
+            const link = document.createElement('a');
+            link.href = currentImageEl.src;
+            const item = normalizeItem(hotData[activeIndex] || {});
+            link.download = `${item.title || 'hotspot'}_ai_image.png`;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+
+        // ====== 复制功能 ======
+        function copyToClipboard() {
+            if (!currentCopyText) return;
+            if (navigator.clipboard) {
+                navigator.clipboard.writeText(currentCopyText).then(() => {
+                    showCopySuccess();
+                }).catch(() => fallbackCopy());
+            } else {
+                fallbackCopy();
+            }
+        }
+
+        function fallbackCopy() {
+            const ta = document.createElement('textarea');
+            ta.value = currentCopyText;
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.select();
+            try {
+                document.execCommand('copy');
+                showCopySuccess();
+            } catch (e) {
+                alert('复制失败，请手动选择文案复制。');
+            }
+            document.body.removeChild(ta);
+        }
+
+        function showCopySuccess() {
+            const original = copyBtn.innerHTML;
+            copyBtn.innerHTML = '<span>✓</span><span>已复制</span>';
+            setTimeout(() => { copyBtn.innerHTML = original; }, 2000);
+        }
+
+        // ====== 获取热搜 ======
+        function setListLoading(msg) {
+            hotList.innerHTML = `
+                <div class="panel-loading">
+                    <div class="spinner"></div>
+                    <div class="panel-loading-text">${msg || '加载中...'}</div>
+                </div>
+            `;
+        }
+
+        function setListError(msg, canRetry) {
+            hotList.innerHTML = `
+                <div class="panel-error">
+                    <div class="panel-error-icon">😔</div>
+                    <div class="panel-error-title">加载失败</div>
+                    <div class="panel-error-msg">${msg || '网络请求失败'}</div>
+                    ${canRetry ? '<button class="panel-error-btn" id="retryBtn">切换线路重试</button>' : ''}
+                </div>
+            `;
+            if (canRetry) {
+                document.getElementById('retryBtn').addEventListener('click', () => {
+                    currentSourceIndex++;
+                    if (currentSourceIndex >= API_SOURCES.length) currentSourceIndex = 0;
+                    fetchHotList();
+                });
+            }
+        }
+
+        async function fetchHotList() {
+            refreshBtn.disabled = true;
+            const sources = API_SOURCES;
+            const source = sources[currentSourceIndex];
+            const platformLabel = PLATFORMS[currentPlatform].label;
+            setListLoading(`正在获取${platformLabel}热搜（${source.name}）...`);
+
+            try {
+                const response = await fetch(source.build(), {
+                    headers: { 'Accept': 'application/json' }
+                });
+
+                if (!response.ok) throw new Error(`HTTP ${response.status}`);
+
+                let data;
+                const text = await response.text();
+                try {
+                    data = JSON.parse(text);
+                } catch (e) {
+                    data = JSON.parse(text.replace(/^[^[{]/, ''));
+                }
+
+                const list = extractList(data);
+                renderHotList(list);
+                updateLastUpdateTime(source.name);
+            } catch (error) {
+                console.error(`${source.name} 失败:`, error);
+                if (currentSourceIndex < API_SOURCES.length - 1) {
+                    currentSourceIndex++;
+                    fetchHotList();
+                } else {
+                    setListError(
+                        '所有接口均请求失败，可能是网络环境限制。<br><br>' +
+                        '💡 请确保通过 http://localhost:8000 访问（本地服务器运行中）',
+                        true
+                    );
+                }
+            } finally {
+                refreshBtn.disabled = false;
+            }
+        }
+
+        // ====== file:// 警告 ======
+        function showFileProtocolWarning() {
+            document.querySelector('.main').innerHTML = `
+                <div class="file-warning">
+                    <h3>⚠️ 请通过本地服务器访问</h3>
+                    <p>
+                        你现在是直接双击打开的 HTML 文件（file:// 协议），<br>
+                        这种方式无法调用热搜接口和 AI 功能。<br><br>
+                        <b>正确打开方式：</b><br>
+                        1. 双击运行同目录下的 <code>启动服务器.bat</code><br>
+                        2. 在浏览器地址栏访问：<code>http://localhost:8000</code>
+                    </p>
+                </div>
+            `;
+            refreshBtn.disabled = true;
+        }
+
+        // ====== 事件绑定 ======
+        refreshBtn.addEventListener('click', () => {
+            currentSourceIndex = 0;
+            API_SOURCES = buildSources(currentPlatform);
+            fetchHotList();
+        });
+
+        generateBtn.addEventListener('click', generateCopy);
+        copyBtn.addEventListener('click', copyToClipboard);
+        generateImgBtn.addEventListener('click', () => {
+            if (activeIndex >= 0) {
+                generateImage(activeIndex);
+            }
+        });
+        downloadImgBtn.addEventListener('click', downloadImage);
+
+        filterBtn.addEventListener('click', toggleFilter);
+
+        document.querySelectorAll('.platform-tab').forEach(tab => {
+            tab.addEventListener('click', () => {
+                switchPlatform(tab.dataset.platform);
+            });
+        });
+
+        // ====== 启动 ======
+        if (location.protocol === 'file:') {
+            showFileProtocolWarning();
+        } else {
+            fetchHotList();
+        }
+    </script>
+</body>
+</html>
